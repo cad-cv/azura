@@ -1,0 +1,19 @@
+{
+  "logo": { "source": "/usr/local/share/desktop/logo.txt", "type": "file-raw", "width": 34, "height": 16, "padding": { "top": 1, "left": 2, "right": 5 } },
+  "display": { "separator": "  ", "color": { "keys": "38;2;124;196;255" } },
+  "modules": [
+    "break", "break",
+    { "type": "title", "color": { "user": "38;2;195;166;255", "at": "white", "host": "38;2;124;196;255" } },
+    { "type": "separator", "string": "─" },
+    { "type": "kernel", "key": "\uf013  kernel " },
+    { "type": "uptime", "key": "\uf017  uptime " },
+    { "type": "packages", "key": "\uf187  pkgs   " },
+    { "type": "shell", "key": "\uf120  shell  " },
+    { "type": "command", "key": "\uf2d2  wm     ", "text": "echo dwl" },
+    { "type": "terminal", "key": "\uf108  term   " },
+    { "type": "cpu", "key": "\uf2db  cpu    ", "format": "{1}" },
+    { "type": "memory", "key": "\uf1c0  memory " },
+    "break",
+    { "type": "colors", "symbol": "circle" }
+  ]
+}

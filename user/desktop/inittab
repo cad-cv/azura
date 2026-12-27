@@ -1,0 +1,4 @@
+# Appended to /etc/inittab of a desktop disk by user/desktop/install.sh.
+dv:2345:wait:/usr/local/libexec/desktop/devices
+se:2345:respawn:/usr/bin/env SEATD_VTBOUND=0 /usr/bin/seatd -g seat -l error
+de:2345:respawn:/usr/local/libexec/desktop/display

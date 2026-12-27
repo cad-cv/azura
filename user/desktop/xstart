@@ -1,0 +1,13 @@
+#!/bin/sh
+# What a new dwm session opens. dwm puts the newest window into the large area.
+exec </dev/null >/dev/null 2>&1
+xwallpaper --zoom /usr/local/share/desktop/wallpaper.png
+font='JetBrainsMono Nerd Font:pixelsize=13'
+until xprop -root _NET_SUPPORTING_WM_CHECK | grep -q window; do sleep 0.1; done
+# Wait for each window, so that the order is always the same.
+st -f "$font" -t matrix -e cmatrix -b -u 6 &
+sleep 0.5
+st -f "$font" -t btop -e btop &
+sleep 0.5
+st -f "$font" -t terminal -e bash -ic 'fastfetch; exec bash -i' &
+wait

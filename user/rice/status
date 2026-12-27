@@ -1,0 +1,17 @@
+#!/bin/sh
+# Text at the right end of the bar, a line every second: parts behind |, each
+# with its color. Ends with the session, when nobody reads it any more.
+busy=0 all=0
+while :; do
+    read -r _ u n s i w q r rest </proc/stat
+    now=$((u + n + s + i + w + q + r)) work=$((now - i - w))
+    cpu=$((now > all ? 100 * (work - busy) / (now - all) : 0)) all=$now busy=$work
+    while read -r key value unit; do
+        case $key in
+        MemTotal:) total=$value ;;
+        MemAvailable:) free=$value ;;
+        esac
+    done </proc/meminfo
+    printf '|8ce8b4ff \357\213\233  %2d%%|c3a6ffff \357\207\200  %dM|ffd28aff \357\200\227  %s\n' $cpu $(((total - free) / 1024)) "$(date '+%a %d %b  %H:%M')" || exit
+    sleep 1
+done

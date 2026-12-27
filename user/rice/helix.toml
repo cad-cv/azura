@@ -1,0 +1,51 @@
+# helix in the colors of the desktop; the terminal shows through.
+"attribute" = "aqua"
+"comment" = { fg = "dim", modifiers = ["italic"] }
+"constant" = "orange"
+"constant.numeric" = "orange"
+"constructor" = "blue"
+"function" = "blue"
+"keyword" = "violet"
+"keyword.directive" = "pink"
+"keyword.storage" = "violet"
+"label" = "pink"
+"operator" = "aqua"
+"punctuation" = "soft"
+"string" = "green"
+"type" = "aqua"
+"variable" = "text"
+"variable.other.member" = "sky"
+"variable.parameter" = "orange"
+"diagnostic" = { modifiers = ["underlined"] }
+"ui.background" = {}
+"ui.text" = "text"
+"ui.cursor" = { modifiers = ["reversed"] }
+"ui.cursor.match" = { fg = "orange", modifiers = ["bold"] }
+"ui.cursorline.primary" = { bg = "line" }
+"ui.linenr" = "faint"
+"ui.linenr.selected" = "blue"
+"ui.selection" = { bg = "select" }
+"ui.statusline" = { fg = "soft", bg = "line" }
+"ui.statusline.normal" = { fg = "night", bg = "blue", modifiers = ["bold"] }
+"ui.statusline.insert" = { fg = "night", bg = "green", modifiers = ["bold"] }
+"ui.menu" = { fg = "soft", bg = "line" }
+"ui.menu.selected" = { fg = "night", bg = "blue" }
+"ui.popup" = { bg = "line" }
+"ui.help" = { fg = "soft", bg = "line" }
+"ui.virtual" = "faint"
+
+[palette]
+night = "#0b1022"
+line = "#1a2140"
+select = "#2a3563"
+faint = "#3f4b7a"
+dim = "#6b78a8"
+soft = "#9fb0d8"
+text = "#d7def5"
+sky = "#a5d8ff"
+blue = "#7cc4ff"
+aqua = "#74e6ea"
+green = "#8ce8b4"
+orange = "#ffd28a"
+pink = "#ff9bb0"
+violet = "#c3a6ff"

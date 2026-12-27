@@ -1,0 +1,18 @@
+#!/bin/sh
+# The only client of cage: an X server on the Wayland display, as large as the
+# screen, with dwm in it. Ends with dwm (Alt-Shift-Q), and cage with it.
+here=/usr/local/libexec/desktop
+ready=$XDG_RUNTIME_DIR/xwayland.ready
+rm -f "$ready"
+mkfifo "$ready" || exit 1
+# Without -fullscreen, which would scale up a screen of 640x480.
+Xwayland -shm -noreset -displayfd 3 3>"$ready" &
+server=$!
+read -r number <"$ready" || exit 1
+export DISPLAY=:$number
+"$here/status" | while read -r line; do xsetroot -name "$line" || break; done &
+"$here/xstart" &
+# Every st started from dwm would report unknown escape sequences to the log.
+dwm >/dev/null 2>&1
+kill $server
+wait $server

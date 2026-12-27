@@ -1,0 +1,420 @@
+# Path glob followed by test name globs. Matching rows are combined.
+# {stem} is the changed filename without its directory or final extension.
+kernel/cred.c           *_users *_privs *_setid *_fsids *_exec *_services
+kernel/caps.c           *_privs *_setid *_services *_thproc
+kernel/permission.c     *_inetuser *_users *_privs *_setid *_fsids *_chmodat *_vfs *_paths *_ext4_*
+kernel/acl.c            *_acl *_ext4_acl *_users *_vfs
+kernel/xattr.c          *_acl *_ext4_acl *_filecaps *_ext4_filecaps *_ext4_xattr
+include/kernel/xattr.h  *_acl *_ext4_acl *_filecaps *_ext4_filecaps *_ext4_xattr
+kernel/cred.c           *_filecaps *_ext4_filecaps
+kernel/permission.c     *_acl *_filecaps
+kernel/ext4_xattr.c     *_ext4_acl *_ext4_filecaps
+tests/musl/acl.c        *_acl *_ext4_acl
+tests/musl/filecaps.c   *_filecaps *_ext4_filecaps
+kernel/rlimit.c         *_privs *_highfd *_limit *_services *_files
+kernel/uts.c            *_privs *_services *_namespaces
+kernel/ns.c             *_namespaces *_netspaces *_mounts *_cgroups
+kernel/pidns.c          *_namespaces *_mounts *_scale
+kernel/userns.c         *_namespaces *_netspaces *_users *_privs *_setid
+kernel/mount*.c         *_mounts *_namespaces *_paths *_vfs *_capacity *_procfiles *_sysfs *_ext4_*
+kernel/cgroup*.c        *_cgroups
+include/kernel/ns.h     *_namespaces *_mounts *_netspaces *_cgroups *_users *_wait *_sessions
+include/kernel/mount.h  *_mounts *_namespaces *_paths
+include/kernel/cgroup.h *_cgroups
+kernel/priority.c       *_priority *_cgroups
+kernel/oom.c            *_cowoom *_cgroups
+kernel/sysv*.c          *_sysv *_namespaces
+net/netns.c             *_netspaces *_netlink
+tests/musl/ns.h         *_namespaces *_mounts *_cgroups *_netspaces
+include/kernel/cred.h   *_users *_privs *_setid *_fsids
+tests/musl/cred.h       *_ext4_users *_inetuser *_users *_privs *_setid
+kernel/metadata.c       *_users
+kernel/vfs.c            *_users
+kernel/namespace.c      *_users
+kernel/exec.c           *_setid
+kernel/sigcall.c        *_privs
+kernel/proc*.c          *_privs
+kernel/futex.c          *_smpwalk static_futex static_thfutex static_thsync pie_futex pie_thfutex pie_thsync *_scale
+kernel/sigframe.c       *_signals *_sigframe *_sigtime *_thsignal *_cowio
+kernel/signal.c         static_sig* pie_sig* *_thsignal *_thfatal *_jobs *_hangup *_interrupt *_signals *_ext4_* *_pollsig
+kernel/sigcall.c        static_sig* pie_sig* *_thsignal *_thfatal *_kill
+kernel/process.c        *_fork *_wait *_tree *_limit *_threads *_th* *_sigchild *_vfork *_fsids
+kernel/exec.c           *_exec *_execargs *_scripts *_spawn *_vfork *_thfork *_sigchild *_ext4_* *_dynlink *_userstr
+kernel/elf.c            *_smpexec elf_bad user_* *_hello *_args *_exec *_execargs *_scripts *_dynlink *_ext4_text *_ext4_dynlink
+kernel/pipe.c           *_stream *_descriptors *_rendezvous *_pipeline *_readiness *_thfatal *_splice
+kernel/poll.c           *_readiness *_sigwaits *_sockpoll *_sockthread *_serial *_evdev *_highfd *_eventfd *_pollsig
+kernel/tty.c            tty_input *_terminal *_serial *_pty *_jobs *_hangup *_vi*
+kernel/pty.c            *_pty *_fbkeys *_display
+kernel/session.c        *_sessions *_jobs *_hangup *_sigjobs *_thjob* *_interrupt
+kernel/proc*.c          proc_stat *_proc* *_thproc *_sockproc *_ps *_top *_info *_execargs
+kernel/time.c           timer *_services *_sigwaits *_readiness *_terminal
+kernel/unix*.c          *_sock* *_highfd *_netlink
+include/kernel/unix.h   *_sock* *_highfd
+kernel/klog.c           *_klog *_dmesg
+kernel/locks.c          *_locks *_sockrights *_flock *_ext4_*
+kernel/chunks.c         *_chunks *_capacity *_truncmap *_vfs *_ext4_* *_scale
+kernel/fd.c             *_descriptors *_highfd *_sock* *_locks *_procfiles *_pipeline *_ext4_* *_eventfd
+kernel/files.c          *_descriptors *_vfs *_capacity *_highfd *_pipeline *_stream *_files *_ext4_* *_fsids *_eventfd
+kernel/vfs.c            *_chmodat *_vfs *_paths *_sockpath *_files *_scripts *_procfiles *_ext4_* *_fsids *_userstr
+kernel/namespace.c      *_vfs *_paths *_rendezvous *_files *_sockpath *_ext4_* *_fsids
+kernel/metadata.c       *_chmodat *_vfs *_paths *_capacity *_files *_sockpath *_ext4_* *_fsids *_eventfd
+drivers/input.c         *_evdev *_fbkeys
+drivers/ramfb.c         *_display *_fbkeys
+drivers/serial/*        tty_input *_serial *_terminal *_flood *_echo
+user/fb*                fbterm_pixels *_display *_fbkeys
+user/terminal.h         fbterm_pixels *_display *_fbkeys
+user/keyboard.h         *_fbkeys
+user/console.c          ash_* bash_*
+user/inittab            ash_* bash_*
+scripts/build-sysvinit.sh ash_* bash_* power_cycles
+scripts/build-busybox.sh ash_* bash_* *_pty *_fbkeys
+scripts/build-bash.sh   bash_*
+scripts/build-bbsuid.sh ash_* bash_*
+tests/musl/*.c          static_{stem} pie_{stem}
+tests/musl/unix.h       *_sock*
+tests/musl/sockpath.c   *_socket
+tests/musl/thjob.c      *_thjob-*
+tests/daily/*.sh        ash_{stem} bash_{stem}
+tests/console.py        ash_* bash_*
+tests/fbterm.c          fbterm_pixels
+tests/runner_test.py    runner
+tests/toolchain.py      toolchain
+tests/qmp_input.py      *_evdev *_fbkeys
+tests/user/*            user_* proc_stat elf_bad
+tests/kernel/tty.c      tty_input
+tests/kernel/memory.c   pages copies ram heap mappings mmio fault_*
+kernel/bootargs.c       ram *_ext4_root
+kernel/initramfs.c      *_ext4_* *_paths *_info *_boot
+kernel/ext4*            *_ext4_*
+kernel/regions.c        *_smpwalk *_smpmaps *_merge *_vm *_capacity *_truncmap *_thmm* *_cow* *_ext4_* *_stale *_scale *_memfd
+kernel/cache.*          *_ext4_*
+kernel/writeback.c       *_ext4_* power_cycles
+kernel/slotmap.h        *_ext4_* power_cycles
+kernel/disk_io.c        *_ext4_* power_cycles
+kernel/disk_wait.c      *_ext4_*
+drivers/blk.c           *_ext4_*
+include/kernel/disk.h   *_ext4_*
+scripts/mkimg.sh        *_ext4_*
+tests/disk.py           *_ext4_*
+kernel/journal*         *_ext4_* power_cycles
+tests/musl/ext4_nodes.c  *_ext4_nodes
+tests/musl/ext4_neighbor.c  *_ext4_neighbor
+kernel/unix.c           *_ext4_nodes
+tests/musl/ext4_xattr.c  *_ext4_xattr
+kernel/ext4_xattr.c     *_ext4_xattr *_ext4_read
+kernel/ext4_range.c      *_ext4_range *_ext4_direct *_ext4_alloc *_ext4_splice
+tests/musl/ext4_times.c  *_ext4_times
+tests/musl/ext4_atime.c  *_ext4_atime
+kernel/files.c          *_ext4_atime
+kernel/waitq.c          *_ext4_atime
+kernel/journal*.c       *_usbyanklog
+tests/musl/usbyank.c    *_usbyank*
+tests/musl/exchange.c   *_exchange *_ext4_exchange
+tests/journal*.py       *_ext4_recover *_ext4_unplug
+tests/musl/ext4_unplug.c *_ext4_unplug
+tests/ext4_image.py     *_ext4_recover
+scripts/add-journal.sh  *_ext4_recover
+drivers/virtio.c        *_ext4_* *_evdev *_fbkeys *_services
+tests/deep.py           *_ext4_deep
+kernel/ext4*            ext4_extents
+tests/extents*          ext4_extents
+tests/power.*           power_cycles
+kernel/power.c          power_cycles
+kernel/bootargs.c       power_cycles
+kernel/klog.c           power_cycles
+kernel/initramfs.c      power_cycles
+kernel/cache.*          power_cycles
+kernel/ext4*.c          power_cycles
+scripts/build-busybox.sh power_cycles
+user/console.c          power_cycles console_login
+tests/login.py          console_login
+user/fbterm-lite.c      console_login
+scripts/build-bbsuid.sh console_login
+scripts/mkimg.sh        console_login
+user/inittab            power_cycles
+net/netlink.c           *_netlink *_inetlink*
+net/*                   *_inet* netconsole netfallback
+drivers/net.c           *_inet* netconsole netfallback
+drivers/virtio.c        *_inet* netconsole
+include/kernel/net.h    *_inet* netconsole netfallback
+kernel/unix*.c          *_inet* netconsole
+include/kernel/unix.h   *_inet*
+kernel/mm.c             *_inetwait
+kernel/proc*.c          netconsole
+user/ip.c               netconsole
+scripts/build-busybox.sh netconsole
+scripts/*lwip*          *_inet* netconsole netfallback
+tests/network.py        *_inet* netconsole netfallback
+tests/netconsole.py     netconsole netfallback
+tests/musl/inet.h       *_inet*
+net/*                   netdisk nettls
+user/ip.c               nettls
+user/httpsget.c         nettls
+scripts/build-tls.sh    nettls
+scripts/mkimg.sh        netdisk
+scripts/newc.py         netdisk nettls *_dynlink
+scripts/build-busybox.sh nettls netdisk
+include/kernel/netctl.h nettls
+kernel/bootargs.c       *_inetdual *_inetabsent netdisk nettls
+tests/netextended.py    netdisk nettls
+tests/dyn/*             *_dynlink
+kernel/smp.c            *_smp* *_th*
+include/kernel/smp.h    *_smp* *_th*
+tests/musl/smp.h        *_smp*
+tests/smp.py            *_smp*
+kernel/eventfd.c        *_smpedges *_smpevents *_eventfd *_epolledge *_epollnest *_pollwait *_smpepoll *_uring_multishot
+kernel/epoll.h          *_smpepoll *_epolledge *_epollnest *_eventfd *_pollwait
+kernel/splice.c         *_splice *_vfs *_ext4_*
+kernel/uring*.c         *_epolledge *_uring *_ext4_uring *_inet_uring *_uring_*
+include/kernel/uring.h  *_uring *_ext4_uring *_inet_uring *_uring_*
+tests/musl/uring.h      *_epolledge *_uring *_ext4_uring *_inet_uring *_uring_*
+include/kernel/pipe.h   *_stream *_descriptors *_splice
+user/init.c             root_fsck power_cycles netdisk
+user/grow.*              root_fsck
+user/fsck.h             fsck_codes root_fsck
+tests/fsck.c            fsck_codes
+tests/rootfsck.py       root_fsck
+tests/power.py          root_fsck
+scripts/build-e2fsprogs.sh root_fsck
+scripts/build-busybox.sh root_fsck
+scripts/newc.py         ash_* bash_* root_fsck power_cycles
+scripts/mkimg.sh        root_fsck power_cycles
+kernel/initramfs.c      root_fsck netdisk
+kernel/namespace.c      root_fsck
+kernel/bootargs.c       root_fsck
+kernel/main.c           root_fsck power_cycles ash_* bash_*
+kernel/time.c           *_clocks *_ptimer *_timersig *_vdso
+kernel/vdso*            *_vdso *_clocks *_sigframe *_signals
+arch/common/vdso/*      *_vdso *_clocks
+include/kernel/vdso.h   *_vdso *_clocks
+kernel/posix_timer.c    *_ptimer *_clocks *_timersig *_sigtime *_sigwaits
+kernel/anonfd.c         *_timersig
+kernel/timerfd.c        *_timersig *_clocks
+kernel/signalfd.c       *_timersig
+kernel/priority.c       *_priority *_smpsched *_futex
+kernel/signal.c         *_ptimer *_timersig
+kernel/poll.c           *_timersig
+include/kernel/timer.h  *_clocks *_ptimer *_timersig *_priority
+include/kernel/anonfd.h *_timersig
+kernel/nodefs.c         *_sysfs *_inetsysfs
+kernel/sysfs.c          *_sysfs
+net/sysfs.c             *_inetsysfs
+include/kernel/nodefs.h *_sysfs *_inetsysfs
+kernel/epoll.c          *_smpedges *_smpevents *_smpepoll *_uring_parked *_epolledge *_epollnest *_eventfd *_sockpoll *_evdev *_pollsig *_sigwaits
+include/kernel/poll.h   *_smpepoll *_epolledge *_epollnest *_readiness *_sockpoll
+kernel/unix_batch.c     *_sockbatch
+kernel/fd.c             *_closerange
+kernel/inotify.c        *_inotify *_ext4_inotify
+include/kernel/notify.h *_inotify *_ext4_inotify
+tests/musl/inotify.c    *_ext4_inotify
+kernel/namespace.c      *_inotify
+kernel/files.c          *_inotify *_closerange
+kernel/trace.c          *_ptrace *_seccomp *_sigwaits
+kernel/ptrace.c         *_ptrace
+kernel/regset.c         *_ptrace
+arch/arm64/debug.c      *_ptrace
+include/kernel/trace.h  *_ptrace *_seccomp *_pidfd *_th*
+kernel/seccomp.c        *_seccomp
+kernel/pidfd.c          *_pidfd
+kernel/clone3.c         *_pidfd *_fork *_threads *_vfork
+kernel/wait.c           *_wait *_tree *_pidfd *_ptrace *_sigchild *_jobs
+kernel/uring_op.c       *_anonring
+kernel/pipe.c           *_anonring
+kernel/anonfd.c         *_anonring
+kernel/uring_load.c     *_uring *_ext4_uring *_cold
+kernel/prefault.c       *_cold *_splice *_uring *_sock*
+kernel/fault.c          *_cold *_demand *_smpfault *_smptouch *_smpcow *_cow* *_vm *_truncmap
+kernel/disk_map.c       *_ext4_*
+kernel/advise.c         *_demand *_vm
+kernel/remap.c          *_demand *_vm
+kernel/vm.c             *_demand *_vm *_merge *_smpfault *_smpmm *_smpvm *_smptouch
+kernel/vm_share.c       *_smpwalk *_smpstale *_smpmaps *_brktail *_smpvm *_smpmm *_smpfault *_ext4_smpmap *_thmm
+kernel/oom.c            *_cowoom
+kernel/sysv*.c          *_sysv *_cold
+include/kernel/ipc.h    *_sysv
+kernel/areaname.c       *_merge *_procfiles *_mdwe
+kernel/procmem.c        *_procfiles *_proc*
+arch/common/usercopy.c  *_cold *_demand *_cow* *_ptrace
+kernel/ptrace.c         *_ptrace *_cold
+kernel/trace.c          *_ptrace *_cold *_seccomp
+tests/musl/cold*.h      *_cold
+tests/musl/evict.h      *_gpucold *_ext4_evict *_ext4_uring_cold
+kernel/transfer.c       *_ext4_evict *_ext4_write *_ext4_vectors *_cold *_uring
+kernel/prefault.c       *_ext4_evict *_gpucold *_cold
+kernel/futex.c          *_ext4_evict
+drivers/store_raw.c       *_gpucold
+drivers/pci.c           *_usb* pci_devices
+drivers/xhci*           *_usb* *_uas*
+drivers/usb_*           *_usb* *_uas* root_fsck
+drivers/devices.c       *_usb* *_gpu*
+include/kernel/driver.h *_usb* *_gpu*
+tests/devices.py        *_usb* *_uas* *_gpu*
+drivers/input.c         *_evdev *_fbkeys *_usbinput
+drivers/blk.c           *_usbvolume *_usbyank*
+tests/vnc.py            *_gpudisplay
+tests/qmp_input.py      *_usbinput
+kernel/sysfs.c          *_usbparts
+kernel/nodefs.c         *_usbparts
+kernel/cache.c          *_usbvolume *_usbyank*
+kernel/uring_op.c       *_usbparts
+arch/arm64/mmu.c        *_usbinput *_gpu
+drivers/gpu*            *_gpu* *_display
+drivers/drm*            *_gpu*
+kernel/waitq.c          *_pollwait *_epolledge *_readiness *_sockthread *_futex *_sockstress
+kernel/epoll.c          *_smpedges *_smpevents *_pollwait
+kernel/poll.c           *_smpepoll *_pollwait
+kernel/unix_io.c        *_pollwait
+kernel/pidfd.c          *_pollwait *_pidfd
+include/kernel/poll.h   *_pollwait
+kernel/tick.c           timer *_oneshot *_ptimer *_clocks *_timersig *_sigtime
+kernel/posix_timer.c    *_oneshot
+kernel/timerfd.c        *_oneshot
+include/kernel/timer.h  *_oneshot
+arch/arm64/irq.c        *_oneshot
+kernel/string.c         copies *_stream *_ext4_read
+kernel/fast.c           *_smpshare *_vfs *_stream *_futex *_ext4_read *_thproc *_ext4_times
+include/kernel/fast.h   *_smpshare *_vfs *_stream
+kernel/disk_io.c        *_smpshare *_ext4_*
+kernel/pipe.c           *_smpwake
+kernel/waitq.c          *_smpwake
+kernel/epoll.c          *_smpedges *_smpevents *_smpwake
+kernel/fast.c           *_smpepoll *_smpwake *_epolledge *_epollnest *_eventfd *_pollwait *_pollsig
+kernel/swap*.c          *_ext4_swap *_usbswap
+include/kernel/swap.h   *_ext4_swap *_usbswap
+tests/musl/swap.h       *_ext4_swap *_usbswap
+arch/common/visit.c     *_ext4_swap *_demand *_vm *_cow*
+kernel/fault.c          *_ext4_swap
+kernel/oom.c            *_ext4_swap
+drivers/store_raw.c       *_usbswap
+kernel/hugepage.c       *_huge
+arch/common/block.c     *_huge *_ext4_swap *_cow*
+arch/common/visit.c     *_huge
+arch/common/unmap.c     *_huge
+kernel/fault.c          *_huge
+kernel/uffd.c           *_uffd
+include/kernel/uffd.h   *_uffd
+kernel/ksm.c            *_ksm
+include/kernel/ksm.h    *_ksm
+arch/common/merge.c     *_ksm
+arch/arm64/gic*         timer boot_el2 gicv3* *_smp*
+arch/arm64/fdt.c        timer boot_el2 gicv3*
+include/kernel/irq.h    timer apic boot_el2 gicv3*
+scripts/kvm-check.sh    toolchain
+drivers/virtio.c        pci_devices *_evdev *_gpu* *_inet *_ext4_irq
+include/kernel/virtio.h pci_devices *_evdev *_gpu* *_inet *_ext4_irq
+tests/pcidev.py         pci_devices
+tests/musl/usbdisk.c    *_uasdisk
+tests/musl/usbvolume.c  *_uasvolume
+kernel/uring*.c         *_ext4_iopoll
+drivers/blk.c           *_ext4_iopoll
+kernel/smp.c            *_uring_sqpoll
+kernel/transfer.c       *_usbdisk *_ext4_uring_cold
+kernel/splice.c         *_ext4_uring_cold
+kernel/memfd.c          *_memfd
+kernel/uring_wait.c     *_anonring *_smpwake *_pipe*
+kernel/waitq.c          *_uring_parked
+arch/common/user.c      *_vm *_fork *_cow* *_demand *_huge *_ext4_swap
+arch/common/force.c     *_ptrace *_seccomp
+arch/x86_64/apic.c      timer apic pci_devices *_smp* *_oneshot
+arch/x86_64/irq.c       timer apic pci_devices *_oneshot
+arch/x86_64/acpi.c      boot timer apic pci_devices
+arch/x86_64/platform.c  boot ram mmio pci_devices
+arch/x86_64/mmu.c       ram mmio mappings fault_* *_usbinput *_gpu
+arch/x86_64/trap.c      breakpoint unhandled fault_* user_* *_sigframe *_ptrace
+arch/x86_64/clock.c     timer *_oneshot *_services *_posixtimer*
+arch/x86_64/call.c      user_* *_hello *_fork *_ptrace *_seccomp *_readiness *_files *_vfs *_services
+arch/x86_64/numbers.h   user_* *_hello *_fork *_ptrace *_seccomp *_readiness *_files *_vfs *_services
+arch/x86_64/sigframe.c  *_signals *_sigframe *_sigtime *_thsignal *_cowio
+arch/x86_64/regset.c    *_ptrace *_seccomp
+arch/x86_64/debug.c     *_ptrace
+arch/x86_64/copy.c      *_cold *_demand *_cow* user_faults
+arch/x86_64/efi/*       boot uefi_boot
+drivers/serial/uart16550.c boot tty_input *_serial ash_echo bash_echo
+drivers/virtio_rng.c    uefi_boot *_services
+scripts/mkusb.sh        uefi_boot
+tests/uefi.py           uefi_boot
+tests/kernel/machine.h  boot timer mmio mappings fault_* breakpoint unhandled user_*
+arch/x86_64/regset.c    *_avx *_ptrace
+arch/x86_64/sigframe.c  *_avx *_sigframe *_signals *_sigtime *_vdso
+tests/musl/avx.c        *_avx
+arch/x86_64/trap.c      *_sigwake *_sigwaits *_pollsig
+arch/x86_64/call.c      *_sigwake *_sigwaits *_pollsig
+kernel/signal.c         *_sigwake
+tests/musl/sigwake.c    *_sigwake
+kernel/pipe_fast.c      *_stream *_descriptors *_pipeline *_readiness *_thfatal *_splice *_smpwake *_smpshare *_smppipe *_sigwake
+kernel/handoff.c        *_stream *_pipeline *_thfatal *_smpwake *_smpshare *_smppipe *_sigwake *_smpsched
+kernel/fast.c           *_smppipe
+kernel/sysdev.c         *_usbinput *_sysfs *_usbparts *_inetsysfs
+include/kernel/sysdev.h *_usbinput *_sysfs *_usbparts *_inetsysfs
+kernel/uevent.c         *_usbinput *_netlink
+net/netlink.c           *_usbinput
+kernel/unix_state.c     *_usbinput
+drivers/input_sys.c     *_usbinput *_sysfs
+drivers/input.h         *_evdev *_fbkeys *_usbinput
+drivers/drm_sys.c       *_gpu* *_sysfs
+kernel/initramfs.c      *_mounts *_paths *_pty *_evdev
+kernel/namespace.c      *_pty *_evdev
+user/desktop/*          boot
+scripts/desktop.py      boot
+tests/wayland.py        boot
+drivers/pci.c           aws_*
+arch/x86_64/acpi.c      aws_pci aws_cpus aws_ram
+arch/x86_64/apic.c      aws_pci aws_cpus
+arch/x86_64/platform.c  aws_pci aws_ram
+arch/x86_64/mmu.c       aws_ram
+arch/x86_64/efi/*       aws_loader aws_nvme
+kernel/power.c          aws_pci
+kernel/smp.c            aws_cpus
+kernel/summary.c        aws_ram ram *_huge *_vm
+kernel/bootargs.c       aws_nvme
+user/init.c             aws_nvme root_fsck uefi_boot
+scripts/mkusb.sh        aws_nvme
+drivers/nvme*           aws_nvme
+drivers/store*          aws_nvme *_usbdisk *_usbvolume *_usbswap uefi_boot
+drivers/usb_disk.*      *_usbdisk *_usbvolume *_usbswap uefi_boot aws_pci
+include/kernel/disk.h   aws_nvme *_usbvolume *_ext4_durable
+drivers/ena*            aws_ena
+drivers/net.c           aws_ena
+include/kernel/net.h    aws_ena
+tests/aws/guest.py      aws_*
+tests/aws/pci.py        aws_pci
+tests/aws/nvme.py       aws_nvme
+tests/aws/rawio.c       aws_nvme
+tests/aws/ena.py        aws_ena
+tests/aws/ena*.[ch]     aws_ena
+tests/aws/vfio.c        aws_ena
+tests/aws/loader.py     aws_loader
+tests/aws/scale.py      aws_cpus aws_ram
+tests/aws/allcpus.c     aws_cpus
+tests/power.py          aws_* uefi_boot
+kernel/ext4*            aws_storage
+kernel/journal*         aws_storage
+tests/aws/storage.py    aws_storage
+tests/aws/huge.c        aws_storage
+kernel/share_*.c        *_smpfiles *_ext4_smpfiles *_ext4_smpchurn *_ext4_smpmix *_ext4_race *_vfs *_paths *_descriptors *_locks *_inotify
+include/kernel/share_file.h *_smpfiles *_ext4_smpfiles
+kernel/names.c          *_smpfiles *_ext4_smpfiles *_vfs *_paths *_ext4_lazy *_ext4_race
+kernel/lot.*            *_smpfiles *_ext4_*
+kernel/retire.c         *_smpfiles *_ext4_smpfiles *_vfs
+kernel/chunks_share.c   *_smpfiles *_chunks *_vfs
+kernel/cache_share.c    *_ext4_* power_cycles
+kernel/ext4_share.*     *_ext4_* power_cycles
+kernel/ext4_put.c       *_ext4_* power_cycles
+kernel/ext4_entry.c     *_ext4_* power_cycles
+tests/musl/smpfiles.c   *_smpfiles *_ext4_smpfiles
+kernel/alone.c          *_sigself *_smpsignal *_signals *_sigwaits *_smpshare *_thsignal *_smpfork
+kernel/fork_fast.c      *_fork *_vfork *_spawn *_smpfork *_tree *_limit
+kernel/thread_fast.c    *_th* *_smpfork *_smpfutex
+kernel/exit_fast.c      *_sigself *_fork *_wait *_sigchild *_vfork *_jobs *_smpfork *_smpfutex *_smplate
+kernel/exec_fast.c      *_smpexec *_smpgroup *_exec *_execargs *_scripts *_spawn *_setid *_dynlink *_smpfork
+kernel/futex_fast.c     *_futex *_thfutex *_thsync *_smpfutex *_smpfork
+include/kernel/futex.h  *_futex *_smpfutex
+include/kernel/tasks.h  *_smpfork *_fork *_wait *_th*
+kernel/share.c          *_smp*
+kernel/handoff.c        *_smpfork *_smpfutex
+kernel/stash.c          *_ext4_stashswap *_ext4_stashoom *_ext4_smpstash *_ext4_pinstress *_smpfork *_smpmaps *_smphugeput
+kernel/stash.h          *_ext4_stashswap *_ext4_stashoom *_ext4_smpstash *_ext4_pinstress *_smpfork *_smpmaps
+kernel/fs.c             *_clonefs *_smpfs *_vfs *_paths *_namespaces *_mounts
+kernel/ns.c             *_clonefs
+kernel/cred.c           *_clonefs
+kernel/seccomp.c        *_seccomp

@@ -1,0 +1,21 @@
+#!/bin/sh
+# One Wayland session, drawn with pixman since virtio-gpu has no 3D here. By
+# default dwl, a dwm that is a Wayland compositor itself. session=dwm on the
+# kernel command line starts the real dwm instead: the compositor cage shows a
+# single Xwayland, in which dwm manages all windows.
+export HOME=/home/azura USER=azura SHELL=/bin/bash LANG=C.UTF-8
+export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+export XDG_RUNTIME_DIR=/run/user/1000 XDG_SESSION_TYPE=wayland
+export LIBSEAT_BACKEND=seatd WLR_RENDERER=pixman XCURSOR_SIZE=24
+here=/usr/local/libexec/desktop
+cd "$HOME" || exit 1
+case " $(cat /proc/cmdline) " in
+*' session=dwm '*)
+    export XDG_CURRENT_DESKTOP=dwm
+    exec cage -- "$here/xsession" >"$XDG_RUNTIME_DIR/session.log" 2>&1
+    ;;
+*)
+    export XDG_CURRENT_DESKTOP=dwl
+    "$here/status" | exec dwl -s "$here/start" >"$XDG_RUNTIME_DIR/session.log" 2>&1
+    ;;
+esac

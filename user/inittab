@@ -1,0 +1,5 @@
+# sysvinit configuration, installed as /etc/inittab.
+id:2:initdefault:
+1:2345:respawn:/sbin/console
+l0:0:wait:/bin/halt -d -f -p
+l6:6:wait:/bin/reboot -d -f

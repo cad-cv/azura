@@ -1,0 +1,4 @@
+# The shell of the desktop user.
+PS1='\n\[\e[38;2;124;196;255m\]  \w\[\e[0m\] \[\e[38;2;195;166;255m\]❯\[\e[0m\] '
+alias ls='ls --color=auto' ll='ls -l --color=auto'
+export EDITOR=hx

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Run once by init: udevd looks at the devices that are there already, then
+# keeps listening for new ones. seatd and the compositor rely on it.
+mkdir -p /run/udev
+/sbin/udevd --daemon 2>/run/udev.log
+udevadm trigger --action=add
+udevadm settle --timeout=10

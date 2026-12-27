@@ -1,0 +1,11 @@
+#!/bin/sh
+# What a new dwl session opens. dwl puts the newest window into the large area.
+exec </dev/null
+swaybg -i /usr/local/share/desktop/wallpaper.png -m fill >/dev/null 2>&1 &
+# Wait for each window, so that the order is always the same.
+foot --title=matrix cmatrix -b -u 6 -C blue &
+sleep 0.5
+foot --title=btop btop &
+sleep 0.5
+foot --title=terminal bash -ic 'fastfetch; exec bash -i' &
+wait

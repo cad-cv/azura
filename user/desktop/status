@@ -1,0 +1,14 @@
+#!/bin/sh
+# Text at the right end of the bar, a line every two seconds. Ends with the
+# session, when nobody reads it any more.
+while :; do
+    read -r load rest </proc/loadavg
+    while read -r key value unit; do
+        case $key in
+        MemTotal:) total=$value ;;
+        MemAvailable:) free=$value ;;
+        esac
+    done </proc/meminfo
+    echo " Azura | load $load | mem $(((total - free) / 1024))M | $(date '+%a %d %b %H:%M') " || exit
+    sleep 2
+done

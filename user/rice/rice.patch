@@ -1,0 +1,369 @@
+--- a/dwl.c	2026-12-26 07:15:42.370746921 +0000
++++ b/dwl.c	2026-12-26 07:27:00.810442908 +0000
+@@ -116,6 +116,8 @@
+ 	unsigned int type; /* XDGShell or X11* */
+ 	struct wlr_box geom; /* layout-relative, includes border */
+ 	Monitor *mon;
++	int fromx, fromy, goalx, goaly, glide; /* see glide() */
++	uint32_t since;
+ 	struct wlr_scene_tree *scene;
+ 	struct wlr_scene_rect *border[4]; /* top, bottom, left, right */
+ 	struct wlr_scene_tree *scene_surface;
+@@ -353,6 +355,10 @@
+ static void requeststartdrag(struct wl_listener *listener, void *data);
+ static void requestmonstate(struct wl_listener *listener, void *data);
+ static void resize(Client *c, struct wlr_box geo, int interact);
++static uint32_t nowms(void);
++static void glide(Monitor *m);
++static void pill(Monitor *m, int x, int w, uint32_t color);
++static int slide = 260; /* side from which the windows of a tag come */
+ static void run(char *startup_cmd);
+ static void setcursor(struct wl_listener *listener, void *data);
+ static void setcursorshape(struct wl_listener *listener, void *data);
+@@ -522,6 +528,10 @@
+ 			}
+ 		}
+ 	}
++	if (c->isfloating && mon) { /* opens in the middle */
++		c->geom.x = mon->w.x + (mon->w.width - c->geom.width) / 2;
++		c->geom.y = mon->w.y + (mon->w.height - c->geom.height) / 2;
++	}
+ 	setmon(c, mon, newtags);
+ }
+ 
+@@ -535,6 +545,15 @@
+ 
+ 	wl_list_for_each(c, &clients, link) {
+ 		if (c->mon == m) {
++			if (VISIBLEON(c, m) && !c->scene->node.enabled && c->glide && glidems) {
++				/* another tag: its windows come in from the side */
++				c->fromx = c->geom.x + slide;
++				c->fromy = c->geom.y;
++				c->since = nowms();
++				c->glide = 1;
++				wlr_scene_node_set_position(&c->scene->node, c->fromx, c->fromy);
++				wlr_output_schedule_frame(m->wlr_output);
++			}
+ 			wlr_scene_node_set_enabled(&c->scene->node, VISIBLEON(c, m));
+ 			client_set_suspended(c, !VISIBLEON(c, m));
+ 		}
+@@ -751,18 +770,17 @@
+ 			(node = wlr_scene_node_at(&layers[LyrBottom]->node, cursor->x, cursor->y, NULL, NULL)) &&
+ 			(buffer = wlr_scene_buffer_from_node(node)) && buffer == selmon->scene_buffer) {
+ 			cx = (cursor->x - selmon->m.x) * selmon->wlr_output->scale;
+-			do
+-				x += TEXTW(selmon, tags[i]);
+-			while (cx >= x && ++i < LENGTH(tags));
+-			if (i < LENGTH(tags)) {
+-				click = ClkTagBar;
+-				arg.ui = 1 << i;
+-			} else if (cx < x + TEXTW(selmon, selmon->ltsymbol))
+-				click = ClkLtSymbol;
+-			else if (cx > selmon->b.width - (TEXTW(selmon, stext) - selmon->lrpad + 2)) {
+-				click = ClkStatus;
+-			} else
+-				click = ClkTitle;
++			/* the same steps as in drawbar() */
++			x = gappx + TEXTW(selmon, barname) + gappx / 2 + selmon->lrpad / 2 - 4;
++			click = cx < x ? ClkLtSymbol : ClkTitle;
++			for (i = 0; cx >= x && i < LENGTH(tags); i++) {
++				x += (selmon->tagset[selmon->seltags] & 1 << i ? 26 : 9) + 9;
++				if (cx < x) {
++					click = ClkTagBar;
++					arg.ui = 1 << i;
++					break;
++				}
++			}
+ 		}
+ 
+ 		/* Change focus if the button was _pressed_ over a client */
+@@ -1503,13 +1521,39 @@
+ 	return selmon;
+ }
+ 
++/* A filled rectangle with smooth round corners, over what is there. */
++static void
++round_rect(pixman_image_t *im, int x, int y, int w, int h, float r, uint32_t rgba)
++{
++	uint32_t *bits = pixman_image_get_data(im);
++	int stride = pixman_image_get_stride(im) / 4, W = pixman_image_get_width(im), H = pixman_image_get_height(im);
++	int i, j;
++
++	for (j = MAX(y, 0); j < MIN(y + h, H); j++)
++		for (i = MAX(x, 0); i < MIN(x + w, W); i++) {
++			float dx = MAX(MAX(x + r - (i + 0.5f), i + 0.5f - (x + w - r)), 0);
++			float dy = MAX(MAX(y + r - (j + 0.5f), j + 0.5f - (y + h - r)), 0);
++			float a = MIN(MAX(r - sqrtf(dx * dx + dy * dy) + 0.5f, 0), 1) * (rgba & 0xff) / 255;
++			uint32_t *p = &bits[j * stride + i], old = *p;
++			uint32_t out = (uint32_t)(255 * a + (old >> 24) * (1 - a) + 0.5f) << 24;
++			out |= (uint32_t)((rgba >> 24) * a + (old >> 16 & 0xff) * (1 - a) + 0.5f) << 16;
++			out |= (uint32_t)((rgba >> 16 & 0xff) * a + (old >> 8 & 0xff) * (1 - a) + 0.5f) << 8;
++			out |= (uint32_t)((rgba >> 8 & 0xff) * a + (old & 0xff) * (1 - a) + 0.5f);
++			*p = out;
++		}
++}
++
++void
++pill(Monitor *m, int x, int w, uint32_t color)
++{
++	round_rect(m->drw->image, x, barpad, w, m->b.height - barpad, 10, color);
++}
++
+ void
+ drawbar(Monitor *m)
+ {
+-	int x, w, tw = 0;
+-	int boxs = m->drw->font->height / 9;
+-	int boxw = m->drw->font->height / 6 + 2;
+-	uint32_t i, occ = 0, urg = 0;
++	int x = gappx, w, right, h = m->b.height, pad = m->lrpad / 2;
++	uint32_t i, occ = 0, urg = 0, scheme[3] = {0, 0, 0};
+ 	Client *c;
+ 	Buffer *buf;
+ 
+@@ -1517,14 +1561,9 @@
+ 		return;
+ 	if (!(buf = bufmon(m)))
+ 		return;
+-
+-	/* draw status first so it can be overdrawn by tags later */
+-	if (m == selmon) { /* status is only drawn on selected monitor */
+-		drwl_setscheme(m->drw, colors[SchemeNorm]);
+-		tw = TEXTW(m, stext) - m->lrpad + 2; /* 2px right padding */
+-		drwl_text(m->drw, m->b.width - tw, 0, tw, m->b.height, 0, stext, 0);
+-	}
+-
++	pixman_image_fill_rectangles(PIXMAN_OP_SRC, m->drw->image, &(pixman_color_t){0, 0, 0, 0}, 1,
++		&(pixman_rectangle16_t){0, 0, m->b.width, h});
++	drwl_setscheme(m->drw, scheme);
+ 	wl_list_for_each(c, &clients, link) {
+ 		if (c->mon != m)
+ 			continue;
+@@ -1532,34 +1571,56 @@
+ 		if (c->isurgent)
+ 			urg |= c->tags;
+ 	}
+-	x = 0;
+ 	c = focustop(m);
++
++	/* name */
++	w = TEXTW(m, barname);
++	pill(m, x, w, colors[SchemeSel][ColBg]);
++	scheme[ColFg] = colors[SchemeSel][ColFg];
++	drwl_text(m->drw, x, barpad, w, h - barpad, pad, barname, 0);
++	x += w + gappx / 2;
++
++	/* tags: a wide mark for the one in view, dots for the rest */
++	w = pad * 2;
++	for (i = 0; i < LENGTH(tags); i++)
++		w += (m->tagset[m->seltags] & 1 << i ? 26 : 9) + 9;
++	w -= 9;
++	pill(m, x, w, colors[SchemeNorm][ColBg]);
++	x += pad;
+ 	for (i = 0; i < LENGTH(tags); i++) {
+-		w = TEXTW(m, tags[i]);
+-		drwl_setscheme(m->drw, colors[m->tagset[m->seltags] & 1 << i ? SchemeSel : SchemeNorm]);
+-		drwl_text(m->drw, x, 0, w, m->b.height, m->lrpad / 2, tags[i], urg & 1 << i);
+-		if (occ & 1 << i)
+-			drwl_rect(m->drw, x + boxs, boxs, boxw, boxw,
+-				m == selmon && c && c->tags & 1 << i,
+-				urg & 1 << i);
+-		x += w;
+-	}
+-	w = TEXTW(m, m->ltsymbol);
+-	drwl_setscheme(m->drw, colors[SchemeNorm]);
+-	x = drwl_text(m->drw, x, 0, w, m->b.height, m->lrpad / 2, m->ltsymbol, 0);
+-
+-	if ((w = m->b.width - tw - x) > m->b.height) {
+-		if (c) {
+-			drwl_setscheme(m->drw, colors[m == selmon ? SchemeSel : SchemeNorm]);
+-			drwl_text(m->drw, x, 0, w, m->b.height, m->lrpad / 2, client_get_title(c), 0);
+-			if (c && c->isfloating)
+-				drwl_rect(m->drw, x + boxs, boxs, boxw, boxw, 0, 0);
+-		} else {
+-			drwl_setscheme(m->drw, colors[SchemeNorm]);
+-			drwl_rect(m->drw, x, 0, w, m->b.height, 1, 1);
++		int on = !!(m->tagset[m->seltags] & 1 << i), mark = on ? 26 : 9;
++		round_rect(m->drw->image, x, barpad + (h - barpad - 9) / 2, mark, 9, 4.5f,
++			urg & 1 << i ? colors[SchemeUrg][ColBorder] : on ? colors[SchemeSel][ColBorder] :
++			occ & 1 << i ? colors[SchemeNorm][ColFg] : colors[SchemeNorm][ColBorder]);
++		x += mark + 9;
++	}
++	x += pad - 9 + gappx / 2;
++
++	/* status: parts between |, each begins with its color */
++	right = m->b.width - gappx;
++	if (m == selmon) {
++		char text[sizeof(stext)], *part;
++		strcpy(text, stext);
++		while ((part = strrchr(text, '|'))) {
++			uint32_t color = strtoul(part + 1, &part, 16);
++			w = TEXTW(m, part);
++			right -= w;
++			pill(m, right, w, colors[SchemeNorm][ColBg]);
++			scheme[ColFg] = color;
++			drwl_text(m->drw, right, barpad, w, h - barpad, pad, part, 0);
++			right -= gappx / 2;
++			*strrchr(text, '|') = '\0';
+ 		}
+ 	}
+ 
++	/* title in the middle of the screen */
++	if (c && (w = TEXTW(m, client_get_title(c))) && w < right - x) {
++		int at = MAX(x, MIN((m->b.width - w) / 2, right - w));
++		pill(m, at, w, colors[SchemeNorm][ColBg]);
++		scheme[ColFg] = 0xd7def5ff;
++		drwl_text(m->drw, at, barpad, w, h - barpad, pad, client_get_title(c), 0);
++	}
++
+ 	wlr_scene_buffer_set_dest_size(m->scene_buffer,
+ 		m->b.real_width, m->b.real_height);
+ 	wlr_scene_node_set_position(&m->scene_buffer->node, m->m.x,
+@@ -2015,7 +2076,7 @@
+ 	wl_list_for_each(c, &clients, link) {
+ 		if (!VISIBLEON(c, m) || c->isfloating || c->isfullscreen)
+ 			continue;
+-		resize(c, m->w, 0);
++		resize(c, (struct wlr_box){m->w.x + gappx, m->w.y + gappx, m->w.width - 2 * gappx, m->w.height - 2 * gappx}, 0);
+ 		n++;
+ 	}
+ 	if (n)
+@@ -2307,6 +2368,7 @@
+ 	struct wlr_gamma_control_v1 *gamma_control;
+ 	struct timespec now;
+ 
++	glide(m);
+ 	/* Render if no XDG clients have an outstanding resize and are visible on
+ 	 * this monitor. */
+ 	wl_list_for_each(c, &clients, link) {
+@@ -2377,6 +2439,34 @@
+ 	updatemons(NULL, NULL);
+ }
+ 
++uint32_t
++nowms(void)
++{
++	struct timespec t;
++	clock_gettime(CLOCK_MONOTONIC, &t);
++	return t.tv_sec * 1000 + t.tv_nsec / 1000000;
++}
++
++/* One step of every window of m that is on its way, slower towards the end. */
++void
++glide(Monitor *m)
++{
++	Client *c;
++	wl_list_for_each(c, &clients, link) {
++		float t, left;
++		if (c->glide != 1 || c->mon != m)
++			continue;
++		t = (float)(nowms() - c->since) / glidems;
++		left = t >= 1 ? 0 : (1 - t) * (1 - t) * (1 - t) * (1 - t);
++		if (t >= 1)
++			c->glide = 2;
++		wlr_scene_node_set_position(&c->scene->node, c->goalx + (int)((c->fromx - c->goalx) * left),
++			c->goaly + (int)((c->fromy - c->goaly) * left));
++		if (t < 1)
++			wlr_output_schedule_frame(m->wlr_output);
++	}
++}
++
+ void
+ resize(Client *c, struct wlr_box geo, int interact)
+ {
+@@ -2393,7 +2483,20 @@
+ 	applybounds(c, bbox);
+ 
+ 	/* Update scene-graph, including borders */
+-	wlr_scene_node_set_position(&c->scene->node, c->geom.x, c->geom.y);
++	if (interact || !glidems) {
++		c->glide = 2;
++		wlr_scene_node_set_position(&c->scene->node, c->geom.x, c->geom.y);
++	} else if (!c->glide || c->goalx != c->geom.x || c->goaly != c->geom.y) {
++		/* A new window rises into its place, the others start where they are. */
++		c->fromx = c->glide ? c->scene->node.x : c->geom.x;
++		c->fromy = c->glide ? c->scene->node.y : c->geom.y + 70;
++		c->since = nowms();
++		c->glide = 1;
++		wlr_scene_node_set_position(&c->scene->node, c->fromx, c->fromy);
++		wlr_output_schedule_frame(c->mon->wlr_output);
++	}
++	c->goalx = c->geom.x;
++	c->goaly = c->geom.y;
+ 	wlr_scene_node_set_position(&c->scene_surface->node, c->bw, c->bw);
+ 	wlr_scene_rect_set_size(c->border[0], c->geom.width, c->bw);
+ 	wlr_scene_rect_set_size(c->border[1], c->geom.width, c->bw);
+@@ -2909,8 +3012,8 @@
+ void
+ tile(Monitor *m)
+ {
+-	unsigned int mw, my, ty;
+-	int i, n = 0;
++	int i = 0, n = 0, mw, x = m->w.x + gappx, y = m->w.y + gappx, h = m->w.height - 2 * gappx;
++	int w = m->w.width - 2 * gappx, my = 0, ty = 0;
+ 	Client *c;
+ 
+ 	wl_list_for_each(c, &clients, link)
+@@ -2918,23 +3021,20 @@
+ 			n++;
+ 	if (n == 0)
+ 		return;
+-
+-	if (n > m->nmaster)
+-		mw = m->nmaster ? (int)roundf(m->w.width * m->mfact) : 0;
+-	else
+-		mw = m->w.width;
+-	i = my = ty = 0;
++	mw = n > m->nmaster ? (m->nmaster ? (int)roundf((w - gappx) * m->mfact) : -gappx) : w;
+ 	wl_list_for_each(c, &clients, link) {
+ 		if (!VISIBLEON(c, m) || c->isfloating || c->isfullscreen)
+ 			continue;
+ 		if (i < m->nmaster) {
+-			resize(c, (struct wlr_box){.x = m->w.x, .y = m->w.y + my, .width = mw,
+-				.height = (m->w.height - my) / (MIN(n, m->nmaster) - i)}, 0);
+-			my += c->geom.height;
++			int left = MIN(n, m->nmaster) - i;
++			resize(c, (struct wlr_box){.x = x, .y = y + my, .width = mw,
++				.height = (h - my - gappx * (left - 1)) / left}, 0);
++			my += c->geom.height + gappx;
+ 		} else {
+-			resize(c, (struct wlr_box){.x = m->w.x + mw, .y = m->w.y + ty,
+-				.width = m->w.width - mw, .height = (m->w.height - ty) / (n - i)}, 0);
+-			ty += c->geom.height;
++			int left = n - i;
++			resize(c, (struct wlr_box){.x = x + mw + gappx, .y = y + ty, .width = w - mw - gappx,
++				.height = (h - ty - gappx * (left - 1)) / left}, 0);
++			ty += c->geom.height + gappx;
+ 		}
+ 		i++;
+ 	}
+@@ -3183,7 +3283,7 @@
+ 
+ 	m->b.scale = m->wlr_output->scale;
+ 	m->lrpad = m->drw->font->height;
+-	m->b.height = m->drw->font->height + 2;
++	m->b.height = m->drw->font->height + 14 + barpad;
+ 	m->b.real_height = (int)((float)m->b.height / m->wlr_output->scale);
+ }
+ 
+@@ -3214,6 +3314,8 @@
+ void
+ view(const Arg *arg)
+ {
++	if (selmon && arg->ui & TAGMASK)
++		slide = (arg->ui & TAGMASK) > selmon->tagset[selmon->seltags] ? 260 : -260;
+ 	if (!selmon || (arg->ui & TAGMASK) == selmon->tagset[selmon->seltags])
+ 		return;
+ 	selmon->seltags ^= 1; /* toggle sel tagset */
+--- a/drwl.h	2026-12-26 07:15:42.370738497 +0000
++++ b/drwl.h	2026-12-26 07:27:00.810090560 +0000
+@@ -209,7 +209,8 @@
+ 		clr = convert_color(drwl->scheme[invert ? ColBg : ColFg]);
+ 		fg_pix = pixman_image_create_solid_fill(&clr);
+ 
+-		drwl_rect(drwl, x, y, w, h, 1, !invert);
++		if (drwl->scheme[ColBg] & 0xFF)
++			drwl_rect(drwl, x, y, w, h, 1, !invert);
+ 
+ 		x += lpad;
+ 		w -= lpad;

@@ -1,0 +1,11 @@
+#!/bin/sh
+# Respawned by init: a session for the user azura on the graphics card. Leaving
+# the window manager with Alt-Shift-Q starts a new one. Without a card there is
+# nothing to do.
+[ -e /dev/dri/card0 ] || exec sleep 1000000000
+tries=0
+until [ -S /run/seatd.sock ] || [ $((tries += 1)) -gt 100 ]; do sleep 0.1; done
+mkdir -p -m 700 /run/user/1000 && chown azura:azura /run/user /run/user/1000
+# X servers of the user want root to own this one.
+mkdir -p -m 1777 /tmp/.X11-unix
+exec su azura -c /usr/local/libexec/desktop/session

@@ -1,0 +1,45 @@
+# Results of liburing 2.8 that differ from a pass, see tests/liburing.py.
+accept                  fail    setup of its listener is refused
+accept-non-empty        skip
+bind-listen             skip
+buf-ring-nommap         skip
+cmd-discard             skip
+connect-rep             fail    second connect after a refusal gives ECONNABORTED
+defer-taskrun           fail    eventfd fires before the task asks for completions
+double-poll-crash       skip
+eeed8b54e0df            skip
+fc2a85cb02ef            skip
+fd-install              skip
+fd-pass                 fail    no MSG_RING
+fixed-hugepage          fail    no hugetlbfs
+fsnotify                skip
+futex                   skip
+init-mem                skip
+io-cancel               fail    user data of a request cancelled at exit
+io_uring_passthrough    skip
+io_uring_register       fail    accepts a file mapping as a buffer
+min-timeout             skip
+min-timeout-wait        skip
+msg-ring                skip
+msg-ring-flags          skip
+msg-ring-overflow       skip
+napi-test               skip
+no-mmap-inval           skip
+read-mshot-stdin        skip
+recv-multishot          fail    a socket option is missing
+recvsend_bundle         skip
+recvsend_bundle-inc     skip
+reg-fd-only             skip
+reg-reg-ring            skip
+regbuf-clone            skip
+register-restrictions   skip
+ring-leak               skip
+send-zerocopy           fail    no SEND_ZC
+socket-getsetsock-cmd   fail    no getpeername through URING_CMD
+socket-io-cmd           skip
+sync-cancel             skip
+timeout                 fail    a removed timeout completes before its removal
+uring_cmd_ublk          skip
+wait-timeout            skip
+waitid                  skip
+wq-aff                  fail    no affinity for workers
